@@ -13,6 +13,7 @@ const {
   notifyRadiusEscalation
 } = require("../services/notificationService");
 const { getDonorBadge, BLOOD_GROUPS, BLOOD_COMPONENTS, URGENCY_LEVELS } = require("../utils/constants");
+const { recordAudit } = require("../services/auditService");
 
 const emergencyRequestSchema = Joi.object({
   hospitalName: Joi.string().trim().required(),
@@ -25,7 +26,10 @@ const emergencyRequestSchema = Joi.object({
     lng: Joi.number().min(-180).max(180).required()
   }).required(),
   urgency: Joi.string().valid(...URGENCY_LEVELS).default("URGENT"),
-  radius: Joi.number().positive().default(10)
+  radius: Joi.number().positive().default(10),
+  caseReference: Joi.string().trim().max(100).allow("", null),
+  requiredBy: Joi.string().trim().max(200).allow("", null),
+  notes: Joi.string().trim().max(2000).allow("", null)
 });
 
 /**
@@ -51,17 +55,24 @@ const createRequest = async (req, res, next) => {
       unitsRequired,
       location,
       urgency,
-      radius
+      radius,
+      caseReference,
+      requiredBy,
+      notes
     } = value;
 
     const request = await EmergencyRequest.create({
+      hospitalId: req.user?.hospitalProfileId || null,
       hospitalName,
       hospitalPhone,
       bloodGroup,
       component,
       unitsRequired,
       location,
-      urgency: urgency || "URGENT"
+      urgency: urgency || "URGENT",
+      caseReference: caseReference || "",
+      requiredBy: requiredBy || "",
+      notes: notes || ""
     });
 
     const searchRadius = Number(radius || 10);
@@ -83,6 +94,7 @@ const createRequest = async (req, res, next) => {
 
     request.notifiedDonorIds = matches.map((item) => item.donor._id);
     await request.save();
+    await recordAudit(req.user?._id, "EMERGENCY_REQUEST_CREATED", "EmergencyRequest", request._id, null, request.toObject());
 
     // Trigger centralized notifications
     notifyNewEmergencyRequest(request, matches);
@@ -109,6 +121,12 @@ const createRequest = async (req, res, next) => {
 const getRequests = async (req, res, next) => {
   try {
     const query = {};
+    if (req.user?.role === "hospital") {
+      query.$or = [
+        ...(req.user.hospitalProfileId ? [{ hospitalId: req.user.hospitalProfileId }] : []),
+        { hospitalName: req.user.name }
+      ];
+    }
     if (req.query.status) {
       query.status = req.query.status;
     }
@@ -282,6 +300,7 @@ const acceptRequest = async (req, res, next) => {
 
     await request.save();
     await donor.save();
+    await recordAudit(req.user?._id, "REQUEST_ACCEPTED", "EmergencyRequest", request._id, null, { donorId: donor._id, status: request.status });
 
     // Centralized real-time update
     notifyDonorMatched(request, donor);
@@ -403,6 +422,7 @@ const fulfillRequest = async (req, res, next) => {
 
       await donor.save();
     }
+    await recordAudit(req.user?._id, "REQUEST_FULFILLED", "EmergencyRequest", request._id, null, { status: request.status });
 
     // Centralized real-time update
     notifyRequestFulfilled(request, donor);

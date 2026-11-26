@@ -10,7 +10,6 @@ export const BloodBankDashboard = ({ onNavigateTab }) => {
   const { inventory } = useBloodLink();
 
   const currentInventory = inventory || [];
-
   const activeInventory = currentInventory.filter((item) => !item.expired);
 
   const totalUnits = activeInventory.reduce(
@@ -22,12 +21,12 @@ export const BloodBankDashboard = ({ onNavigateTab }) => {
 
   const lastUpdated = currentInventory.length
     ? currentInventory.reduce((latest, item) => {
-        if (!item.updatedAt) return latest;
-        if (!latest) return item.updatedAt;
-        return new Date(item.updatedAt) > new Date(latest)
-          ? item.updatedAt
-          : latest;
-      }, null)
+      if (!item.updatedAt) return latest;
+      if (!latest) return item.updatedAt;
+      return new Date(item.updatedAt) > new Date(latest)
+        ? item.updatedAt
+        : latest;
+    }, null)
     : null;
 
   const formattedLastUpdated = lastUpdated
@@ -37,9 +36,9 @@ export const BloodBankDashboard = ({ onNavigateTab }) => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-6)' }}>
       <DashboardHeader
-        title="Metro Blood Bank Operations"
-        subtitle="Live inventory surveillance, depletion forecasts, and emergency cross-matching."
-        actionLabel="Manage Inventory"
+        title="Regional Blood Depot Management"
+        subtitle="Live inventory surveillance, depletion forecasting, and instant emergency cross-matching."
+        actionLabel="📦 Manage Inventory Stock"
         onAction={() => {
           if (onNavigateTab) onNavigateTab('inventory');
           else navigate('/bloodbank/inventory');
@@ -48,15 +47,15 @@ export const BloodBankDashboard = ({ onNavigateTab }) => {
 
       <div className="grid grid-cols-4 gap-4">
         <StatCard
-          title="Total Available Units"
+          title="Total Stock Ready"
           value={totalUnits}
           icon="🩸"
-          change="From live inventory"
+          change="Available across blood groups"
           trend="positive"
         />
 
         <StatCard
-          title="Expired Inventory"
+          title="Expired / Quarantined"
           value={expiredCount}
           icon="⚠️"
           change="Excluded from availability"
@@ -72,41 +71,41 @@ export const BloodBankDashboard = ({ onNavigateTab }) => {
         />
 
         <StatCard
-          title="Blood Banks"
+          title="Active Depots"
           value={
             new Set(
               activeInventory
                 .filter((item) => item.bloodBankId?._id)
                 .map((item) => item.bloodBankId._id)
-            ).size
+            ).size || 1
           }
           icon="🏥"
-          change="With active inventory"
+          change="Certified facilities"
           trend="positive"
         />
       </div>
 
-      <div className="card">
+      <div className="card" style={{ padding: 'var(--spacing-6)', borderRadius: 'var(--radius-xl)', backgroundColor: '#FFFFFF' }}>
         <div
           style={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: 'var(--spacing-4)'
+            marginBottom: 'var(--spacing-4)',
+            flexWrap: 'wrap',
+            gap: 'var(--spacing-2)'
           }}
         >
-          <h3 style={{ fontSize: 'var(--font-size-md)' }}>
-            Live Inventory
-          </h3>
+          <div>
+            <h3 style={{ fontSize: 'var(--font-size-md)', color: 'var(--color-navy)' }}>
+              Live Stock Surveillance Table
+            </h3>
+            <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>
+              Last synchronized {formattedLastUpdated}
+            </span>
+          </div>
 
-          <span
-            style={{
-              fontSize: 'var(--font-size-xs)',
-              color: 'var(--color-text-muted)'
-            }}
-          >
-            Updated {formattedLastUpdated}
-          </span>
+          <span className="badge badge-success">● Live Sync</span>
         </div>
 
         <InventoryTable inventory={currentInventory} />

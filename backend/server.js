@@ -101,6 +101,9 @@ const donorRoutes = require("./routes/donorRoutes");
 const hospitalRoutes = require("./routes/hospitalRoutes");
 const bloodBankRoutes = require("./routes/bloodBankRoutes");
 const requestRoutes = require("./routes/requestRoutes");
+const adminRoutes = require("./routes/adminRoutes");
+const coordinationRoutes = require("./routes/coordinationRoutes");
+const locationRoutes = require("./routes/locationRoutes");
 const bloodBankController = require("./controllers/bloodBankController");
 
 // Database-dependent API routes with fast-fail connection check
@@ -109,6 +112,10 @@ app.use("/api/donors", checkDbConnection, donorRoutes);
 app.use("/api/hospitals", checkDbConnection, hospitalRoutes);
 app.use("/api/blood-banks", checkDbConnection, bloodBankRoutes);
 app.use("/api/requests", checkDbConnection, requestRoutes);
+app.use("/api/admin", checkDbConnection, adminRoutes);
+app.use("/api/coordination", checkDbConnection, coordinationRoutes);
+// Geocoding has no database dependency; it helps users choose the centre of a nearby search.
+app.use("/api/locations", locationRoutes);
 
 const inventoryRouter = express.Router();
 inventoryRouter.get("/", bloodBankController.getInventory);

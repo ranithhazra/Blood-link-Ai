@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Button from '../common/Button';
 import RequestStatus from './RequestStatus';
+import BloodGroupBadge from '../blood/BloodGroupBadge';
 
 export const EmergencyRequestCard = ({ request, onViewDetails, onFulfill, onDispatchCourier }) => {
   const [isFulfilling, setIsFulfilling] = useState(false);
@@ -51,36 +52,44 @@ export const EmergencyRequestCard = ({ request, onViewDetails, onFulfill, onDisp
     }
   };
 
+  const isUrgent = request.urgency === 'CRITICAL' || request.urgency === 'URGENT';
+
   return (
     <div 
-      className="card" 
+      className="card card-hover-lift" 
       style={{ 
-        padding: 'var(--spacing-4)', 
+        padding: 'var(--spacing-5)', 
         display: 'flex', 
         flexDirection: 'column', 
-        gap: 'var(--spacing-3)', 
-        border: '1px solid var(--color-border)', 
-        borderRadius: '8px',
-        backgroundColor: 'var(--color-bg-primary, #ffffff)',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
+        gap: 'var(--spacing-4)', 
+        border: isUrgent ? '1.5px solid rgba(239, 68, 68, 0.35)' : '1px solid var(--color-border)', 
+        borderRadius: 'var(--radius-lg)',
+        backgroundColor: '#FFFFFF',
+        boxShadow: isUrgent ? '0 4px 16px rgba(239, 68, 68, 0.08)' : 'var(--shadow-sm)'
       }}
     >
       <div 
         style={{ 
           display: 'flex', 
           justifyContent: 'space-between', 
-          alignItems: 'flex-start', 
+          alignItems: 'center', 
           borderBottom: '1px solid var(--color-border)', 
-          paddingBottom: 'var(--spacing-3)' 
+          paddingBottom: 'var(--spacing-3)',
+          flexWrap: 'wrap',
+          gap: 'var(--spacing-2)'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-3)' }}>
-          <h3 style={{ margin: 0, color: 'var(--color-danger)', fontSize: '1.25rem' }}>
-            {bloodGroup}
-          </h3>
-          <span style={{ fontWeight: '600', color: 'var(--color-text-primary)', fontSize: '1.1rem' }}>
-            {hospitalName}
-          </span>
+          <BloodGroupBadge bloodGroup={bloodGroup} size="md" />
+
+          <div>
+            <span style={{ fontWeight: '700', color: 'var(--color-navy)', fontSize: 'var(--font-size-base)', letterSpacing: '-0.01em' }}>
+              {hospitalName}
+            </span>
+            <div style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
+              Case Ref: <strong style={{ color: 'var(--color-navy)' }}>{patientId}</strong>
+            </div>
+          </div>
         </div>
         
         <RequestStatus status={request.status || 'OPEN'} urgency={request.urgency} />
@@ -89,48 +98,72 @@ export const EmergencyRequestCard = ({ request, onViewDetails, onFulfill, onDisp
       <div 
         style={{ 
           display: 'grid', 
-          gridTemplateColumns: '1fr 1fr', 
-          gap: '0.75rem', 
+          gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', 
+          gap: 'var(--spacing-2)', 
           color: 'var(--color-text-secondary)', 
-          fontSize: '0.95rem' 
+          fontSize: 'var(--font-size-xs)',
+          backgroundColor: 'var(--color-bg-muted)',
+          padding: 'var(--spacing-3)',
+          borderRadius: 'var(--radius-md)',
+          border: '1px solid var(--color-border)'
         }}
       >
-        <div><strong>Component:</strong> {component} • {units} unit(s)</div>
-        <div><strong>Patient:</strong> {patientId}</div>
-        <div><strong>Required by:</strong> {requiredBy}</div>
+        <div>
+          <span style={{ color: 'var(--color-text-muted)' }}>Component:</span>
+          <div style={{ fontWeight: '600', color: 'var(--color-navy)' }}>{component}</div>
+        </div>
+        <div>
+          <span style={{ color: 'var(--color-text-muted)' }}>Units Needed:</span>
+          <div style={{ fontWeight: '700', color: 'var(--color-emergency)' }}>{units} unit(s)</div>
+        </div>
+        <div>
+          <span style={{ color: 'var(--color-text-muted)' }}>Timeline:</span>
+          <div style={{ fontWeight: '600', color: 'var(--color-navy)' }}>{requiredBy}</div>
+        </div>
+        <div>
+          <span style={{ color: 'var(--color-text-muted)' }}>Status:</span>
+          <div style={{ fontWeight: '600', color: 'var(--color-primary)' }}>{request.status || 'OPEN'}</div>
+        </div>
         
-        {/* OPTION A: Live Donor Accepted Block */}
+        {/* Live Donor Accepted Block */}
         {(request.status === 'DONOR_MATCHED' || request.matchedDonor) && (
-          <div style={{ gridColumn: '1 / -1', marginTop: '0.5rem', padding: '0.75rem', background: '#dcfce7', borderRadius: '6px', color: '#166534', border: '1px solid #bbf7d0' }}>
-            <div style={{ fontWeight: 'bold', marginBottom: '0.25rem' }}>👤 Live Donor Matched:</div>
-            <div>{request.matchedDonor?.name || 'A registered donor'} accepted this request and is en route.</div>
+          <div style={{ gridColumn: '1 / -1', marginTop: '4px', padding: 'var(--spacing-3)', background: 'var(--color-success-bg)', borderRadius: 'var(--radius-sm)', color: '#065F46', border: '1px solid #A7F3D0' }}>
+            <div style={{ fontWeight: 'bold', marginBottom: '2px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span>👤</span> Live Donor Matched:
+            </div>
+            <div>{request.matchedDonor?.name || 'A registered voluntary donor'} has accepted this emergency request and is en route.</div>
           </div>
         )}
 
-        {/* OPTION B: Blood Bank Stock Offered Block */}
+        {/* Blood Bank Depot Offer Block */}
         {request.bloodBankOffered && (
-          <div style={{ gridColumn: '1 / -1', marginTop: '0.5rem', padding: '0.75rem', background: '#e0f2fe', borderRadius: '6px', color: '#0369a1', border: '1px solid #bae6fd' }}>
-            <div style={{ fontWeight: 'bold', marginBottom: '0.25rem' }}>📦 Blood Bank Depot Offer:</div>
+          <div style={{ gridColumn: '1 / -1', marginTop: '4px', padding: 'var(--spacing-3)', background: 'var(--color-cyan-light)', borderRadius: 'var(--radius-sm)', color: 'var(--color-navy)', border: '1px solid #BAE6FD' }}>
+            <div style={{ fontWeight: 'bold', marginBottom: '2px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span>📦</span> Blood Bank Depot Offer:
+            </div>
             <div>{request.bloodBankName || 'Central Blood Bank'} has pledged {units} units of {bloodGroup} ready for instant courier pickup.</div>
           </div>
         )}
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'flex-start', gap: '1rem', marginTop: 'var(--spacing-2)', flexWrap: 'wrap', alignItems: 'center' }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-start', gap: 'var(--spacing-3)', marginTop: '2px', flexWrap: 'wrap', alignItems: 'center' }}>
         <Button 
           variant="secondary" 
+          size="sm"
           onClick={() => onViewDetails && onViewDetails(request)}
+          style={{ borderRadius: 'var(--radius-sm)' }}
         >
-          View Details
+          View Case Details
         </Button>
 
         {/* Hospital Action for Blood Bank Offer */}
         {request.bloodBankOffered && (
           <Button 
-            variant="primary" 
-            style={{ backgroundColor: '#0284c7', color: 'white' }}
+            variant="cyan" 
+            size="sm"
             onClick={handleDispatch}
             disabled={isDispatching}
+            style={{ borderRadius: 'var(--radius-sm)' }}
           >
             {isDispatching ? 'Dispatching...' : '🚚 Dispatch Blood Bank Courier'}
           </Button>
@@ -139,12 +172,13 @@ export const EmergencyRequestCard = ({ request, onViewDetails, onFulfill, onDisp
         {/* Hospital Action for Live Donor */}
         {(request.status === 'DONOR_MATCHED' || request.matchedDonor) && onFulfill && (
           <Button 
-            variant="primary" 
-            style={{ backgroundColor: '#16a34a', color: 'white' }}
+            variant="success" 
+            size="sm"
             onClick={handleFulfill}
             disabled={isFulfilling}
+            style={{ borderRadius: 'var(--radius-sm)' }}
           >
-            {isFulfilling ? 'Verifying...' : 'Verify & Complete Donor Donation'}
+            {isFulfilling ? 'Verifying...' : '✓ Verify & Complete Donation'}
           </Button>
         )}
       </div>

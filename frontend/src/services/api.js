@@ -71,6 +71,9 @@ export const searchBloodBanks = (filters = {}) =>
     params: filters
   });
 
+export const geocodeIndianLocation = ({ state, city }) =>
+  apiClient.get('/locations/geocode', { params: { state, city } });
+
 export const getBloodBank = (id) =>
   apiClient.get(`/blood-banks/${id}`);
 
@@ -86,6 +89,9 @@ export const registerDonor = (data) =>
 
 export const getDonors = () =>
   apiClient.get('/donors');
+
+export const getDonorRankings = () =>
+  apiClient.get('/donors/rankings');
 
 export const getDonorProfile = () =>
   apiClient.get('/donors/profile');
@@ -172,6 +178,22 @@ export const getInventory = (bankId) =>
 export const updateInventory = (id, data) =>
   apiClient.put(`/blood-banks/inventory/${id}`, data);
 
+// ==========================================
+// COORDINATION, APPOINTMENTS & ADMIN
+// ==========================================
+export const getCamps = () => apiClient.get('/coordination/camps');
+export const createCamp = (data) => apiClient.post('/coordination/camps', data);
+export const createAppointment = (data) => apiClient.post('/coordination/appointments', data);
+export const getAppointments = () => apiClient.get('/coordination/appointments');
+export const createBloodOffer = (requestId, data) => apiClient.post(`/coordination/requests/${requestId}/offers`, data);
+export const getBloodOffers = (requestId) => apiClient.get('/coordination/offers', { params: requestId ? { requestId } : {} });
+export const updateBloodOffer = (id, status) => apiClient.patch(`/coordination/offers/${id}`, { status });
+export const getAdminOverview = () => apiClient.get('/admin/overview');
+export const getAdminUsers = () => apiClient.get('/admin/users');
+export const getAdminDonors = () => apiClient.get('/admin/donors');
+export const updateVerification = (id, verificationStatus) => apiClient.patch(`/admin/users/${id}/verification`, { verificationStatus });
+export const updateDonorScreening = (id, screeningStatus, deferredUntil) => apiClient.patch(`/admin/donors/${id}/screening`, { screeningStatus, deferredUntil });
+
 export default {
   client: apiClient,
 
@@ -182,11 +204,13 @@ export default {
 
   getBloodBanks,
   searchBloodBanks,
+  geocodeIndianLocation,
   getBloodBank,
   updateBloodBank,
 
   registerDonor,
   getDonors,
+  getDonorRankings,
   getDonorProfile,
   getDonor,
   updateDonor,
@@ -208,5 +232,7 @@ export default {
   escalateRequest,
 
   getInventory,
-  updateInventory
+  updateInventory,
+  getCamps, createCamp, createAppointment, getAppointments, createBloodOffer, getBloodOffers, updateBloodOffer,
+  getAdminOverview, getAdminUsers, getAdminDonors, updateVerification, updateDonorScreening
 };

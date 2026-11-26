@@ -67,6 +67,17 @@ const getDatabaseConfig = () => {
   return { mode: selectedMode, uri };
 };
 
+/**
+ * Connection settings shared by the primary Atlas connection and its
+ * direct-replica-set fallback. `dbName` keeps an Atlas URI without a path
+ * pointed at the BloodLink database instead of MongoDB's default `test` DB.
+ */
+const getMongooseOptions = () => ({
+  dbName: process.env.MONGO_DB_NAME || "bloodlink",
+  serverSelectionTimeoutMS: 6000,
+  connectTimeoutMS: 10000
+});
+
 let isConnecting = false;
 
 const connectDB = async (retryCount = 0) => {
@@ -105,10 +116,7 @@ const connectDB = async (retryCount = 0) => {
   console.log(`[MongoDB] Attempting connection in [${mode}] mode: ${maskMongoUri(uri)}`);
 
   try {
-    const conn = await mongoose.connect(uri, {
-      serverSelectionTimeoutMS: 6000,
-      connectTimeoutMS: 10000
-    });
+    const conn = await mongoose.connect(uri, getMongooseOptions());
 
     console.log(`[MongoDB] Connected successfully in [${mode}] mode to host: ${conn.connection.host}`);
     return conn;
@@ -121,10 +129,7 @@ const connectDB = async (retryCount = 0) => {
       const standardUri = sanitizeMongoUri(process.env.STANDARD_ATLAS_URI);
       try {
         await mongoose.disconnect();
-        const conn = await mongoose.connect(standardUri, {
-          serverSelectionTimeoutMS: 6000,
-          connectTimeoutMS: 10000
-        });
+        const conn = await mongoose.connect(standardUri, getMongooseOptions());
         console.log(`[MongoDB] Connected successfully via standard replica set to host: ${conn.connection.host}`);
         return conn;
       } catch (stdErr) {
@@ -155,6 +160,7 @@ module.exports = {
   connectDB,
   configureDns,
   getDatabaseConfig,
+  getMongooseOptions,
   maskMongoUri,
   sanitizeMongoUri
 };

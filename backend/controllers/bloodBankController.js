@@ -3,6 +3,7 @@ const BloodBank = require("../models/BloodBank");
 const BloodInventory = require("../models/BloodInventory");
 const { calculateDistance } = require("../services/donorMatching");
 const { BLOOD_GROUPS, BLOOD_COMPONENTS } = require("../utils/constants");
+const { recordAudit } = require("../services/auditService");
 
 const bloodBankSchema = Joi.object({
   name: Joi.string().trim().required(),
@@ -229,6 +230,7 @@ const getInventory = async (req, res, next) => {
  */
 const updateInventory = async (req, res, next) => {
   try {
+    const before = await BloodInventory.findById(req.params.id).lean();
     const inventory = await BloodInventory.findByIdAndUpdate(
       req.params.id,
       req.body,
@@ -241,6 +243,8 @@ const updateInventory = async (req, res, next) => {
         message: "Inventory record not found"
       });
     }
+
+    await recordAudit(req.user?._id, "INVENTORY_UPDATED", "BloodInventory", inventory._id, before, inventory.toObject());
 
     res.json({
       success: true,

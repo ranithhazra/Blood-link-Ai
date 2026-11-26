@@ -29,7 +29,10 @@ const emergencyRequestSchema = Joi.object({
     lng: Joi.number().min(-180).max(180).required()
   }).required(),
   urgency: Joi.string().valid(...URGENCY_LEVELS).default("URGENT"),
-  radius: Joi.number().positive().default(10)
+  radius: Joi.number().positive().default(10),
+  caseReference: Joi.string().trim().max(100).allow("", null),
+  requiredBy: Joi.string().trim().max(200).allow("", null),
+  notes: Joi.string().trim().max(2000).allow("", null)
 });
 
 /**
@@ -157,17 +160,24 @@ const createHospitalRequest = async (req, res, next) => {
       unitsRequired,
       location,
       urgency,
-      radius
+      radius,
+      caseReference,
+      requiredBy,
+      notes
     } = value;
 
     const request = await EmergencyRequest.create({
+      hospitalId: req.user?.hospitalProfileId || value.hospitalId || null,
       hospitalName,
       hospitalPhone,
       bloodGroup,
       component,
       unitsRequired,
       location,
-      urgency: urgency || "URGENT"
+      urgency: urgency || "URGENT",
+      caseReference: caseReference || "",
+      requiredBy: requiredBy || "",
+      notes: notes || ""
     });
 
     const matches = await findMatchingDonors(

@@ -5,7 +5,7 @@ import EmergencyRequestCard from '../../components/emergency/EmergencyRequestCar
 import Modal from '../../components/common/Modal';
 import RequestTimeline from '../../components/emergency/RequestTimeline';
 import { useBloodLink } from '../../hooks/useSocket';
-import { getEmergencyRequests } from '../../services/api';
+import { getEmergencyRequests, getBloodOffers, updateBloodOffer } from '../../services/api';
 
 export const HospitalRequests = ({ onNavigateTab }) => {
   const navigate = useNavigate();
@@ -13,13 +13,15 @@ export const HospitalRequests = ({ onNavigateTab }) => {
   const { requests: contextRequests, fulfillEmergencyRequest } = useBloodLink();
   const [requests, setRequests] = useState([]);
   const [selectedReq, setSelectedReq] = useState(null);
+  const [offers, setOffers] = useState([]);
 
   useEffect(() => {
     const loadRequests = async () => {
       try {
-        const response = await getEmergencyRequests();
+        const [response, offersResponse] = await Promise.all([getEmergencyRequests(), getBloodOffers()]);
         const apiRequests = response?.requests || [];
         setRequests(apiRequests.filter((request) => request?._id));
+        setOffers(offersResponse?.offers || []);
       } catch (error) {
         console.error('Failed to load hospital blood requests:', error);
       }
@@ -47,6 +49,10 @@ export const HospitalRequests = ({ onNavigateTab }) => {
   );
 
   const displayRequests = hospitalRequests.length > 0 ? hospitalRequests : requests;
+  const changeOfferStatus = async (offerId, status) => {
+    try { await updateBloodOffer(offerId, status); setOffers((prev) => prev.map((offer) => offer._id === offerId ? { ...offer, status } : offer)); }
+    catch (error) { alert(error.message || 'Unable to update the blood-bank offer.'); }
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-6)' }}>
@@ -66,12 +72,19 @@ export const HospitalRequests = ({ onNavigateTab }) => {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-4)' }}>
         {displayRequests.length > 0 ? (
           displayRequests.map((req) => (
+            <div key={req._id} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2)' }}>
             <EmergencyRequestCard
-              key={req._id}
               request={req}
               onViewDetails={(request) => setSelectedReq(request)}
               onFulfill={fulfillEmergencyRequest}
             />
+            {offers.filter((offer) => String(offer.requestId?._id || offer.requestId) === String(req._id) && offer.status === 'OFFERED').map((offer) => (
+              <div key={offer._id} className="card" style={{ padding: 'var(--spacing-3)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--spacing-3)', flexWrap: 'wrap' }}>
+                <span><strong>{offer.bloodBankId?.name || 'Blood bank'}</strong> offered {offer.units} unit(s).</span>
+                <div style={{ display: 'flex', gap: 'var(--spacing-2)' }}><button className="btn btn-primary" onClick={() => changeOfferStatus(offer._id, 'ACCEPTED')}>Accept Offer</button><button className="btn btn-secondary" onClick={() => changeOfferStatus(offer._id, 'REJECTED')}>Decline</button></div>
+              </div>
+            ))}
+            </div>
           ))
         ) : (
           <div className="card" style={{ padding: '3rem', textAlign: 'center', background: '#f8fafc' }}>

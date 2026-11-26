@@ -18,6 +18,8 @@ import DonorDashboard from './pages/donor/DonorDashboard';
 import DonorRequests from './pages/donor/DonorRequests';
 import DonorHistory from './pages/donor/DonorHistory';
 import DonorProfile from './pages/donor/DonorProfile';
+import DonorAppointments from './pages/donor/DonorAppointments';
+import AdminDashboard from './pages/admin/AdminDashboard';
 
 import HospitalDashboard from './pages/hospital/HospitalDashboard';
 import CreateRequest from './pages/hospital/CreateRequest';
@@ -27,6 +29,7 @@ import RequestDetails from './pages/hospital/RequestDetails';
 import BloodBankDashboard from './pages/bloodbank/BloodBankDashboard';
 import Inventory from './pages/bloodbank/Inventory';
 import BloodBankProfile from './pages/bloodbank/BloodBankProfile';
+import BloodBankCamps from './pages/bloodbank/BloodBankCamps';
 import BloodBankRequests from './pages/bloodbank/BloodBankRequests';
 
 import Notifications from './pages/Notifications';
@@ -183,6 +186,9 @@ export const App = () => {
             </ProtectedRoute>
           }
         />
+        <Route path="/donor/appointments" element={<ProtectedRoute allowedRoles={['donor']}><DonorAppointments /></ProtectedRoute>} />
+
+        <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']}><AdminDashboard /></ProtectedRoute>} />
 
         {/* =========================
             HOSPITAL
@@ -263,6 +269,7 @@ export const App = () => {
             </ProtectedRoute>
           }
         />
+        <Route path="/bloodbank/camps" element={<ProtectedRoute allowedRoles={['bloodbank']}><BloodBankCamps /></ProtectedRoute>} />
 
         {/* =========================
             NOTIFICATIONS

@@ -1,4 +1,4 @@
-/* Responsive Media Queries and Utilities */
+/* Responsive Media Queries and Adaptive Layouts */
 
 /* Mobile Phones (max-width: 640px) */
 @media (max-width: 640px) {
@@ -56,7 +56,19 @@
 
   .search-map-container {
     order: 2 !important;
-    height: 320px !important;
+    height: 340px !important;
+  }
+
+  .hero-headline {
+    font-size: var(--font-size-3xl) !important;
+  }
+
+  .auth-split-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  .auth-hero-banner {
+    display: none !important;
   }
 }
 
@@ -74,6 +86,14 @@
   .dashboard-main {
     margin-left: var(--sidebar-width);
     padding: var(--spacing-6);
+  }
+
+  .auth-split-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  .auth-hero-banner {
+    display: none !important;
   }
 }
 

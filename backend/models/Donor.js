@@ -41,6 +41,29 @@ const donorSchema = new mongoose.Schema(
       type: String,
       trim: true
     },
+    address: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+    emergencyContact: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+    consentAccepted: {
+      type: Boolean,
+      default: false
+    },
+    screeningStatus: {
+      type: String,
+      enum: ["PENDING", "CLEARED", "DEFERRED"],
+      default: "PENDING"
+    },
+    deferredUntil: {
+      type: Date,
+      default: null
+    },
     location: {
       lat: {
         type: Number,

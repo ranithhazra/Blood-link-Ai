@@ -19,17 +19,17 @@ const MapUpdater = ({ center, zoom }) => {
 
 // Custom DivIcons for healthcare markers
 const createCustomIcon = (type, label = '') => {
-  let bgColor = '#DC2626';
+  let bgColor = '#1769FF';
   let symbol = '🩸';
 
   if (type === 'hospital') {
-    bgColor = '#E11D48';
+    bgColor = '#EF4444';
     symbol = '🏥';
   } else if (type === 'bloodbank') {
-    bgColor = '#0284C7';
+    bgColor = '#21C8D8';
     symbol = '🏢';
   } else if (type === 'donor') {
-    bgColor = '#16A34A';
+    bgColor = '#10B981';
     symbol = '👤';
   }
 
@@ -37,28 +37,29 @@ const createCustomIcon = (type, label = '') => {
     <div style="
       background-color: ${bgColor};
       color: white;
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 4px 10px rgba(16, 42, 86, 0.25);
       border: 2px solid white;
-      font-size: 14px;
+      font-size: 15px;
       position: relative;
     ">
       <span>${symbol}</span>
       ${label ? `<div style="
         position: absolute;
         top: -18px;
-        background: rgba(15, 23, 42, 0.85);
+        background: rgba(16, 42, 86, 0.9);
         color: white;
-        padding: 1px 4px;
+        padding: 2px 6px;
         border-radius: 4px;
         font-size: 9px;
         font-weight: 700;
         white-space: nowrap;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.15);
       ">${label}</div>` : ''}
     </div>
   `;
@@ -66,8 +67,8 @@ const createCustomIcon = (type, label = '') => {
   return L.divIcon({
     html,
     className: 'bloodlink-map-marker',
-    iconSize: [32, 32],
-    iconAnchor: [16, 16],
+    iconSize: [34, 34],
+    iconAnchor: [17, 17],
     popupAnchor: [0, -18]
   });
 };
@@ -81,7 +82,7 @@ export const MapView = ({
   donors = [],
   onSelectMarker,
   onMarkerSelect,
-  height = '420px',
+  height = '460px',
   className = ''
 }) => {
   const activeBloodBanks = bloodBanks.length > 0 ? bloodBanks : markers;
@@ -120,6 +121,7 @@ export const MapView = ({
         border: '1px solid var(--color-border)'
       }}
     >
+      {/* Legend Badge */}
       <div
         style={{
           position: 'absolute',
@@ -127,22 +129,22 @@ export const MapView = ({
           right: 'var(--spacing-3)',
           zIndex: 1000,
           backgroundColor: 'rgba(255, 255, 255, 0.95)',
-          padding: 'var(--spacing-2) var(--spacing-3)',
-          borderRadius: 'var(--radius-lg)',
+          padding: 'var(--spacing-3) var(--spacing-4)',
+          borderRadius: 'var(--radius-md)',
           boxShadow: 'var(--shadow-md)',
           fontSize: 'var(--font-size-xs)',
           display: 'flex',
           flexDirection: 'column',
           gap: '4px',
-          backdropFilter: 'blur(4px)',
+          backdropFilter: 'blur(8px)',
           border: '1px solid var(--color-border)'
         }}
       >
-        <div style={{ fontWeight: 'var(--font-weight-bold)', color: 'var(--color-text-primary)' }}>
+        <div style={{ fontWeight: 'var(--font-weight-bold)', color: 'var(--color-navy)', fontFamily: 'var(--font-family-heading)' }}>
           Map Radar Legend
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span>🏢</span> <span>Blood Bank / Inventory</span>
+          <span>🏢</span> <span>Blood Bank Depots</span>
         </div>
         {hospitalLocation && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -151,7 +153,7 @@ export const MapView = ({
         )}
         {donors.length > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span>👤</span> <span>Approx. Donor Radius</span>
+            <span>👤</span> <span>Eligible Donor Radius</span>
           </div>
         )}
       </div>
@@ -162,8 +164,7 @@ export const MapView = ({
         scrollWheelZoom={false}
         style={{ width: '100%', height: '100%' }}
       >
-        {/* Inject the auto-updater to smoothly animate when clicking "View Details" */}
-        <MapUpdater center={mapCenter} zoom={zoom > 14 ? zoom : 15} />
+        <MapUpdater center={mapCenter} zoom={zoom > 14 ? zoom : 14} />
 
         <TileLayer
           attribution='&copy; OpenStreetMap contributors'
@@ -176,7 +177,7 @@ export const MapView = ({
               <div style={{ fontWeight: 'bold', color: 'var(--color-danger)' }}>
                 🏥 {hospitalLocation.name || 'Emergency Hospital Requisition Point'}
               </div>
-              <div style={{ marginTop: '4px' }}>{hospitalLocation.address || 'Active Emergency Zone'}</div>
+              <div style={{ marginTop: '4px', fontSize: '11px' }}>{hospitalLocation.address || 'Active Emergency Zone'}</div>
             </Popup>
           </Marker>
         )}
@@ -194,21 +195,21 @@ export const MapView = ({
             >
               <Popup>
                 <div>
-                  <strong style={{ fontSize: '13px', color: 'var(--color-primary-dark)' }}>
+                  <strong style={{ fontSize: '13px', color: 'var(--color-navy)' }}>
                     🏢 {bank.name}
                   </strong>
                   <div style={{ fontSize: '11px', color: '#475569', marginTop: '2px' }}>
                     📍 {bank.location || bank.address}
                   </div>
-                  <div style={{ fontSize: '11px', marginTop: '4px', fontWeight: 'bold' }}>
-                    Available Units: {bank.availableUnits}
+                  <div style={{ fontSize: '11px', marginTop: '4px', fontWeight: 'bold', color: 'var(--color-primary)' }}>
+                    Stock Units Ready: {bank.availableUnits}
                   </div>
                   {bank.components && (
                     <div style={{ fontSize: '10px', color: '#64748b', marginTop: '2px' }}>
-                      Whole: {bank.components['Whole Blood']} | Platelets: {bank.components['Platelets']} | Plasma: {bank.components['Plasma']}
+                      Whole: {bank.components['Whole Blood'] || 0} | Platelets: {bank.components['Platelets'] || 0} | Plasma: {bank.components['Plasma'] || 0}
                     </div>
                   )}
-                  <div style={{ fontSize: '10px', color: '#16a34a', marginTop: '2px' }}>
+                  <div style={{ fontSize: '10px', color: '#16a34a', marginTop: '4px' }}>
                     📞 {bank.phone}
                   </div>
                 </div>
@@ -225,12 +226,12 @@ export const MapView = ({
               <Circle
                 center={[coords.lat, coords.lng]}
                 radius={600}
-                pathOptions={{ fillColor: '#16A34A', fillOpacity: 0.15, color: '#16A34A', weight: 1, dashArray: '4, 4' }}
+                pathOptions={{ fillColor: '#10B981', fillOpacity: 0.18, color: '#10B981', weight: 1.5, dashArray: '4, 4' }}
               />
               <Marker position={[coords.lat, coords.lng]} icon={donorIcon}>
                 <Popup>
                   <div>
-                    <strong style={{ color: '#166534' }}>👤 Voluntary Donor ({donor.bloodGroup})</strong>
+                    <strong style={{ color: '#065F46' }}>👤 Voluntary Donor ({donor.bloodGroup})</strong>
                     <div style={{ fontSize: '11px', color: '#475569', marginTop: '2px' }}>
                       Status: <strong>{donor.eligibility || 'Eligible'}</strong>
                     </div>

@@ -28,6 +28,11 @@ const userSchema = new mongoose.Schema(
       enum: USER_ROLES,
       default: "donor"
     },
+    verificationStatus: {
+      type: String,
+      enum: ["PENDING", "VERIFIED", "BLOCKED"],
+      default: "PENDING"
+    },
     phone: {
       type: String,
       trim: true

@@ -2,6 +2,7 @@ const express = require("express");
 const {
   createDonor,
   getDonors,
+  getDonorRankings,
   getMyDonorProfile,
   getDonorById,
   updateDonor,
@@ -16,6 +17,7 @@ const router = express.Router();
 router.post("/", createDonor);
 router.post("/register", createDonor); // Compatibility alias
 router.get("/", getDonors);
+router.get("/rankings", protect, getDonorRankings);
 router.get("/profile", protect, getMyDonorProfile); // Authenticated donor profile
 router.get("/:id", getDonorById);
 

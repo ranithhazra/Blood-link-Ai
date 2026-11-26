@@ -20,10 +20,12 @@ export const StatusBadge = ({ status, variant, className = '' }) => {
     return 'info';
   };
 
-  const badgeClass = `badge badge-${getVariant()}`;
+  const badgeVariant = getVariant();
+  const badgeClass = `badge badge-${badgeVariant}`;
+  const isPulsing = ['CRITICAL', 'OPEN', 'PENDING'].includes((status || '').toUpperCase());
 
   return (
-    <span className={`${badgeClass} ${className}`.trim()}>
+    <span className={`${badgeClass} ${isPulsing ? 'badge-pulse' : ''} ${className}`.trim()}>
       {formatStatus(status)}
     </span>
   );

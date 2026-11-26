@@ -17,14 +17,15 @@ export const DashboardLayout = ({ children }) => {
           onClose={() => setMobileSidebarOpen(false)}
         />
 
-        {/* Backdrop for mobile sidebar */}
+        {/* Mobile Backdrop */}
         {mobileSidebarOpen && (
           <div
             onClick={() => setMobileSidebarOpen(false)}
             style={{
               position: 'fixed',
               inset: 0,
-              backgroundColor: 'rgba(15, 23, 42, 0.5)',
+              backgroundColor: 'rgba(16, 42, 86, 0.45)',
+              backdropFilter: 'blur(3px)',
               zIndex: 'calc(var(--z-overlay) - 1)'
             }}
           />
@@ -46,13 +47,13 @@ export const DashboardLayout = ({ children }) => {
             <button
               onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
               className="btn btn-secondary btn-sm"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--spacing-2)' }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--spacing-2)', borderRadius: 'var(--radius-full)' }}
             >
-              <span>📂</span> Toggle Portal Menu
+              <span>📂</span> Toggle Portal Navigation
             </button>
           </div>
 
-          <div style={{ maxWidth: '1200px', margin: '0 auto', width: '100%' }}>
+          <div style={{ maxWidth: '1240px', margin: '0 auto', width: '100%' }}>
             {children || <Outlet />}
           </div>
         </main>

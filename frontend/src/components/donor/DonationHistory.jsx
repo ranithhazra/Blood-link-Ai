@@ -4,13 +4,15 @@ import StatusBadge from '../common/StatusBadge';
 import { formatDate, formatUnits } from '../../utils/formatters';
 
 export const DonationHistory = ({ donations = [] }) => {
-  const defaultHistory = [
-    { id: 'don-1', centerName: 'Metro City Central Blood Bank', date: '2026-05-14', units: 1, bloodGroup: 'O-', status: 'COMPLETED' },
-    { id: 'don-2', centerName: 'St. Jude Blood Drive', date: '2026-01-20', units: 1, bloodGroup: 'O-', status: 'COMPLETED' },
-    { id: 'don-3', centerName: 'Red Cross Mobile Van', date: '2025-09-08', units: 1, bloodGroup: 'O-', status: 'COMPLETED' }
-  ];
+  const list = Array.isArray(donations) ? donations : [];
 
-  const list = donations.length > 0 ? donations : defaultHistory;
+  if (list.length === 0) {
+    return (
+      <div style={{ padding: 'var(--spacing-6)', textAlign: 'center', color: 'var(--color-text-secondary)' }}>
+        No verified donations have been recorded for this account yet.
+      </div>
+    );
+  }
 
   return (
     <div style={{ overflowX: 'auto', width: '100%' }}>

@@ -2,6 +2,11 @@ const mongoose = require("mongoose");
 
 const emergencyRequestSchema = new mongoose.Schema(
   {
+    hospitalId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Hospital",
+      default: null
+    },
     hospitalName: {
       type: String,
       required: true,
@@ -44,6 +49,21 @@ const emergencyRequestSchema = new mongoose.Schema(
       type: String,
       enum: ["NORMAL", "URGENT", "CRITICAL"],
       default: "URGENT"
+    },
+    caseReference: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+    requiredBy: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+    notes: {
+      type: String,
+      trim: true,
+      default: ""
     },
     status: {
       type: String,

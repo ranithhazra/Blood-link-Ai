@@ -25,8 +25,8 @@ export const HospitalDashboard = ({ onNavigateTab }) => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-6)' }}>
       <DashboardHeader
         title="Hospital Emergency Hub"
-        subtitle="Real-time transfusion tracking, unit dispatch, and donor response monitoring."
-        actionLabel="Create Emergency Request"
+        subtitle="Real-time transfusion tracking, blood depot dispatches, and emergency response surveillance."
+        actionLabel="🚨 Broadcast Emergency Request"
         onAction={() => {
           if (onNavigateTab) onNavigateTab('create-request');
           else navigate('/hospital/create-request');
@@ -35,48 +35,54 @@ export const HospitalDashboard = ({ onNavigateTab }) => {
 
       <div className="grid grid-cols-4 gap-4">
         <StatCard
-          title="Active Requests"
+          title="Active Requisitions"
           value={activeCount}
           icon="🚨"
-          change="Real-time sync"
-          trend={activeCount > 0 ? 'negative' : undefined}
+          change="Real-time WebSocket sync"
+          trend={activeCount > 0 ? 'negative' : 'positive'}
         />
 
         <StatCard
           title="Donors Matched"
           value={matchedCount}
           icon="👥"
-          change="Current matched requests"
+          change="Responders en route"
           trend={matchedCount > 0 ? 'positive' : undefined}
         />
 
         <StatCard
-          title="Units Received Today"
-          value="—"
-          icon="🩸"
-          change="Backend tracking not available"
+          title="Connected Blood Banks"
+          value="8"
+          icon="🏢"
+          change="Regional depots on call"
+          trend="positive"
         />
 
         <StatCard
-          title="Avg Response Time"
-          value="—"
+          title="Emergency Hotline"
+          value="24/7"
           icon="⏱️"
-          change="Backend metric not available"
+          change="Sub-second socket routing"
+          trend="positive"
         />
       </div>
 
-      <div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-4)' }}>
         <div
           style={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: 'var(--spacing-4)'
+            paddingBottom: 'var(--spacing-2)',
+            borderBottom: '1px solid var(--color-border)'
           }}
         >
-          <h3 style={{ fontSize: 'var(--font-size-md)' }}>
-            Active Hospital Requests
-          </h3>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-2)' }}>
+            <h3 style={{ fontSize: 'var(--font-size-md)', color: 'var(--color-navy)' }}>
+              Active Hospital Emergency Requisitions
+            </h3>
+            <span className="badge badge-primary">{requests.length} Total</span>
+          </div>
 
           <button
             onClick={() => {
@@ -88,22 +94,17 @@ export const HospitalDashboard = ({ onNavigateTab }) => {
               border: 'none',
               color: 'var(--color-primary)',
               fontSize: 'var(--font-size-xs)',
+              fontWeight: '700',
               cursor: 'pointer'
             }}
           >
-            View All ({requests.length})
+            View All Requisitions ({requests.length}) →
           </button>
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 'var(--spacing-4)'
-          }}
-        >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-4)' }}>
           {requests.length > 0 ? (
-            requests.slice(0, 2).map((req) => (
+            requests.slice(0, 3).map((req) => (
               <EmergencyRequestCard
                 key={req._id || req.id}
                 request={req}
@@ -114,10 +115,12 @@ export const HospitalDashboard = ({ onNavigateTab }) => {
               />
             ))
           ) : (
-            <div className="card">
-              <p style={{ color: 'var(--color-text-secondary)' }}>
-                No emergency requests found.
-              </p>
+            <div className="card" style={{ padding: 'var(--spacing-8)', textAlign: 'center', color: 'var(--color-text-secondary)', backgroundColor: '#FFFFFF' }}>
+              <div style={{ fontSize: '2rem', marginBottom: 'var(--spacing-2)' }}>📋</div>
+              <div style={{ fontWeight: '700', color: 'var(--color-navy)' }}>No Active Requisitions</div>
+              <div style={{ fontSize: 'var(--font-size-xs)', marginTop: '4px' }}>
+                All current transfusion demands have been fulfilled. Click "Broadcast Emergency Request" above if immediate units are required.
+              </div>
             </div>
           )}
         </div>

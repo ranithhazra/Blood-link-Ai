@@ -11,11 +11,12 @@ const registerSchema = Joi.object({
   name: Joi.string().trim().min(2).max(100).required(),
   email: Joi.string().trim().email().required(),
   password: Joi.string().min(6).required(),
-  role: Joi.string().valid(...USER_ROLES).default("donor"),
+  role: Joi.string().valid("donor", "hospital", "bloodbank").default("donor"),
   phone: Joi.string().trim().allow("", null),
   // Optional profile fields when registering along with a specific role
   bloodGroup: Joi.string().valid(...BLOOD_GROUPS).when("role", { is: "donor", then: Joi.optional() }),
   address: Joi.string().allow("", null),
+  consentAccepted: Joi.boolean().default(false),
   location: Joi.object({
     lat: Joi.number().min(-90).max(90).required(),
     lng: Joi.number().min(-180).max(180).required()
@@ -42,7 +43,7 @@ const register = async (req, res, next) => {
       });
     }
 
-    const { name, email, password, role, phone, bloodGroup, address, location } = value;
+    const { name, email, password, role, phone, bloodGroup, address, location, consentAccepted } = value;
 
     const existingUser = await User.findOne({ email });
     if (existingUser) {
@@ -62,7 +63,9 @@ const register = async (req, res, next) => {
         name,
         bloodGroup,
         phone,
+        address,
         location,
+        consentAccepted,
         eligible: true,
         available: true
       });
@@ -92,6 +95,7 @@ const register = async (req, res, next) => {
       password,
       role: role || "donor",
       phone,
+      verificationStatus: "PENDING",
       donorProfileId,
       hospitalProfileId,
       bloodBankProfileId

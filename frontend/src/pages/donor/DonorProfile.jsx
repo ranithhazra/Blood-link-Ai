@@ -9,16 +9,16 @@ import { useBloodLink } from '../../hooks/useSocket';
 import { getDonorProfile, updateDonor, getDonors } from '../../services/api';
 
 export const DonorProfile = () => {
-  const { donors } = useBloodLink();
+  const { donors, loadDonorProfile } = useBloodLink();
   const [profile, setProfile] = useState({
     _id: '',
     name: 'Rahul Sharma',
-    email: 'donor.demo@bloodlink.org',
-    phone: '+91 98301 11222',
+    email: '',
+    phone: '',
     bloodGroup: 'O+',
     emergencyContact: 'Priya Sharma (+91 98301 99887)',
-    availableForEmergency: true,
-    address: 'Kolkata, West Bengal',
+    availableForEmergency: false,
+    address: '',
     eligible: true,
     daysRemaining: 0,
     lastDonationDate: null,
@@ -35,13 +35,17 @@ export const DonorProfile = () => {
         const res = await getDonorProfile();
         if (res?.donor) {
           const d = res.donor;
+          const user = JSON.parse(localStorage.getItem('bloodlink_user') || '{}');
           setProfile(prev => ({
             ...prev,
             _id: d._id || prev._id,
             name: d.name || prev.name,
             phone: d.phone || prev.phone,
+            email: user.email || prev.email,
+            address: d.address || '',
+            emergencyContact: d.emergencyContact || '',
             bloodGroup: d.bloodGroup || prev.bloodGroup,
-            availableForEmergency: d.isAvailable !== undefined ? d.isAvailable : prev.availableForEmergency,
+            availableForEmergency: d.available !== undefined ? d.available : prev.availableForEmergency,
             eligible: d.eligible !== undefined ? d.eligible : prev.eligible,
             daysRemaining: d.daysRemaining || 0,
             lastDonationDate: d.lastDonationDate || prev.lastDonationDate,
@@ -105,8 +109,13 @@ export const DonorProfile = () => {
           name: profile.name,
           phone: profile.phone,
           bloodGroup: profile.bloodGroup,
-          isAvailable: profile.availableForEmergency
+          address: profile.address,
+          emergencyContact: profile.emergencyContact,
+          available: profile.availableForEmergency
         });
+        await loadDonorProfile();
+      } else {
+        throw new Error('Your donor profile could not be found. Please sign in again.');
       }
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 5000);
@@ -167,7 +176,7 @@ export const DonorProfile = () => {
             label="Email Address"
             type="email"
             value={profile.email}
-            onChange={(e) => setProfile({ ...profile, email: e.target.value })}
+            disabled
           />
 
           <Input

@@ -13,7 +13,6 @@ export const InventoryTable = ({
   const [editingRow, setEditingRow] = useState(null);
   const [rowInputs, setRowInputs] = useState({ wholeBlood: 0, platelets: 0, plasma: 0 });
 
-  // Transform raw backend inventory array into grouped rows by blood type
   const groupedInventory = useMemo(() => {
     const groups = {};
     BLOOD_GROUPS.forEach(bg => {
@@ -57,24 +56,23 @@ export const InventoryTable = ({
 
   const handleSave = (bloodGroup) => {
     if (onUpdateStock) {
-      // Send all inputs together to the parent
       onUpdateStock(bloodGroup, rowInputs);
     }
     setEditingRow(null);
   };
 
   return (
-    <div className="table-responsive">
-      <table className="table">
+    <div className="table-container">
+      <table>
         <thead>
           <tr>
             <th>Blood Group</th>
             <th>Whole Blood</th>
             <th>Platelets</th>
             <th>Plasma</th>
-            <th>Total Available</th>
+            <th>Total Units</th>
             <th>Inventory Status</th>
-            <th>Last Updated</th>
+            <th>Last Synced</th>
             {editable && <th>Action</th>}
           </tr>
         </thead>
@@ -91,15 +89,29 @@ export const InventoryTable = ({
 
                 <td style={{ verticalAlign: 'middle' }}>
                   {isEditing ? (
-                    <input type="number" min="0" className="form-input" style={{ width: '80px', padding: '4px 8px' }} value={rowInputs.wholeBlood} onChange={(e) => setRowInputs({ ...rowInputs, wholeBlood: e.target.value })} />
+                    <input
+                      type="number"
+                      min="0"
+                      className="form-input"
+                      style={{ width: '80px', padding: '4px 8px' }}
+                      value={rowInputs.wholeBlood}
+                      onChange={(e) => setRowInputs({ ...rowInputs, wholeBlood: e.target.value })}
+                    />
                   ) : (
-                    <strong>{formatUnits(item.wholeBlood)}</strong>
+                    <strong style={{ color: 'var(--color-navy)' }}>{formatUnits(item.wholeBlood)}</strong>
                   )}
                 </td>
 
                 <td style={{ verticalAlign: 'middle' }}>
                   {isEditing ? (
-                    <input type="number" min="0" className="form-input" style={{ width: '80px', padding: '4px 8px' }} value={rowInputs.platelets} onChange={(e) => setRowInputs({ ...rowInputs, platelets: e.target.value })} />
+                    <input
+                      type="number"
+                      min="0"
+                      className="form-input"
+                      style={{ width: '80px', padding: '4px 8px' }}
+                      value={rowInputs.platelets}
+                      onChange={(e) => setRowInputs({ ...rowInputs, platelets: e.target.value })}
+                    />
                   ) : (
                     <span>{formatUnits(item.platelets)}</span>
                   )}
@@ -107,13 +119,20 @@ export const InventoryTable = ({
 
                 <td style={{ verticalAlign: 'middle' }}>
                   {isEditing ? (
-                    <input type="number" min="0" className="form-input" style={{ width: '80px', padding: '4px 8px' }} value={rowInputs.plasma} onChange={(e) => setRowInputs({ ...rowInputs, plasma: e.target.value })} />
+                    <input
+                      type="number"
+                      min="0"
+                      className="form-input"
+                      style={{ width: '80px', padding: '4px 8px' }}
+                      value={rowInputs.plasma}
+                      onChange={(e) => setRowInputs({ ...rowInputs, plasma: e.target.value })}
+                    />
                   ) : (
                     <span>{formatUnits(item.plasma)}</span>
                   )}
                 </td>
 
-                <td style={{ verticalAlign: 'middle', fontWeight: 'var(--font-weight-bold)', color: 'var(--color-primary-dark)' }}>
+                <td style={{ verticalAlign: 'middle', fontWeight: '800', color: 'var(--color-primary)' }}>
                   {formatUnits(totalUnits)}
                 </td>
 
@@ -128,13 +147,26 @@ export const InventoryTable = ({
                 {editable && (
                   <td style={{ verticalAlign: 'middle' }}>
                     {isEditing ? (
-                      <div style={{ display: 'flex', gap: '4px' }}>
+                      <div style={{ display: 'flex', gap: '6px' }}>
                         <Button variant="primary" size="sm" onClick={() => handleSave(item.bloodGroup)}>Save</Button>
                         <Button variant="secondary" size="sm" onClick={() => setEditingRow(null)}>Cancel</Button>
                       </div>
                     ) : (
-                      <button onClick={() => startEdit(item)} style={{ background: 'none', border: 'none', color: 'var(--color-primary)', fontWeight: 'var(--font-weight-semibold)', cursor: 'pointer', fontSize: 'var(--font-size-xs)' }}>
-                        ✏️ Update Units
+                      <button
+                        onClick={() => startEdit(item)}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          color: 'var(--color-primary)',
+                          fontWeight: '700',
+                          cursor: 'pointer',
+                          fontSize: 'var(--font-size-xs)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px'
+                        }}
+                      >
+                        ✏️ Adjust Units
                       </button>
                     )}
                   </td>

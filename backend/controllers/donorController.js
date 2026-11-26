@@ -1,5 +1,6 @@
 const Joi = require("joi");
 const Donor = require("../models/Donor");
+const User = require("../models/User");
 const { calculateEligibility } = require("../services/donorEligibility");
 const { getDonorBadge, BLOOD_GROUPS } = require("../utils/constants");
 
@@ -87,6 +88,33 @@ const getDonors = async (req, res, next) => {
 };
 
 /**
+ * @route   GET /api/donors/rankings
+ * @desc    Get the donation leaderboard without exposing donor contact data
+ */
+const getDonorRankings = async (req, res, next) => {
+  try {
+    const donors = await Donor.find()
+      .select("name bloodGroup donationCount donationHistory lastDonationDate")
+      .sort({ donationCount: -1, lastDonationDate: 1, createdAt: 1 })
+      .limit(20);
+
+    res.json({
+      success: true,
+      rankings: donors.map((donor, index) => ({
+        rank: index + 1,
+        id: donor._id,
+        name: donor.name,
+        bloodGroup: donor.bloodGroup,
+        donationCount: donor.donationCount || 0,
+        badge: getDonorBadge(donor.donationCount || 0)
+      }))
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
  * @route   GET /api/donors/profile
  * @desc    Get current donor profile (for authenticated donor)
  * @access  Private
@@ -166,6 +194,15 @@ const getDonorById = async (req, res, next) => {
  */
 const updateDonor = async (req, res, next) => {
   try {
+    const isAdmin = req.user?.role === "admin";
+    const isProfileOwner = req.user?.donorProfileId?.toString() === req.params.id;
+    if (!isAdmin && !isProfileOwner) {
+      return res.status(403).json({
+        success: false,
+        message: "You can only update your own donor profile"
+      });
+    }
+
     const existingDonor = await Donor.findById(req.params.id);
 
     if (!existingDonor) {
@@ -182,10 +219,11 @@ const updateDonor = async (req, res, next) => {
 
     const eligibility = calculateEligibility(lastDonationDate);
 
-    const updateData = {
-      ...req.body,
-      eligible: eligibility.eligible
-    };
+    const allowedFields = ["name", "phone", "bloodGroup", "address", "emergencyContact", "location", "available", "lastDonationDate"];
+    const updateData = Object.fromEntries(
+      Object.entries(req.body).filter(([key]) => allowedFields.includes(key))
+    );
+    updateData.eligible = eligibility.eligible;
 
     if (!eligibility.eligible) {
       updateData.available = false;
@@ -199,6 +237,14 @@ const updateDonor = async (req, res, next) => {
         runValidators: true
       }
     );
+
+    // Keep the authentication profile in sync with the donor's public name and phone.
+    if (req.user && (updateData.name !== undefined || updateData.phone !== undefined)) {
+      await User.findByIdAndUpdate(req.user._id, {
+        ...(updateData.name !== undefined ? { name: updateData.name } : {}),
+        ...(updateData.phone !== undefined ? { phone: updateData.phone } : {})
+      });
+    }
 
     res.json({
       success: true,
@@ -289,6 +335,7 @@ const deleteDonor = async (req, res, next) => {
 module.exports = {
   createDonor,
   getDonors,
+  getDonorRankings,
   getMyDonorProfile,
   getDonorById,
   updateDonor,

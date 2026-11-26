@@ -2,15 +2,17 @@ import React from 'react';
 import DashboardHeader from '../../components/dashboard/DashboardHeader';
 import EmergencyRequestCard from '../../components/emergency/EmergencyRequestCard';
 import { useBloodLink } from '../../hooks/useSocket';
+import { createBloodOffer } from '../../services/api';
 
 export const BloodBankRequests = () => {
   const { requests: contextRequests, inventory, setRequests } = useBloodLink();
   const requests = Array.isArray(contextRequests) ? contextRequests.filter(req => req && req.status === 'OPEN') : [];
 
-  const handleOfferStock = (request) => {
+  const handleOfferStock = async (request) => {
+    const user = JSON.parse(localStorage.getItem('bloodlink_user') || '{}');
     const safeInventory = Array.isArray(inventory) ? inventory : [];
     const matchingStock = safeInventory.find(
-      item => item && item.bloodGroup === request.bloodGroup && !item.expired && Number(item.units || 0) >= Number(request.unitsRequired || 1)
+      item => item && item.bloodBankId?._id === user.bloodBankProfileId && item.bloodGroup === request.bloodGroup && !item.expired && Number(item.units || 0) >= Number(request.unitsRequired || 1)
     );
 
     if (!matchingStock) {
@@ -20,15 +22,11 @@ export const BloodBankRequests = () => {
 
     const reqId = request._id || request.id;
 
-    // Update the request in the global context so the hospital immediately sees it
-    if (typeof setRequests === 'function') {
-      setRequests(prev => prev.map(r => (r._id === reqId || r.id === reqId) ? { ...r, bloodBankOffered: true, bloodBankName: matchingStock.bloodBankId?.name || 'Central Blood Depot' } : r));
-    } else {
-      // Fallback mutation if setRequests isn't exposed directly
-      request.bloodBankOffered = true;
-    }
-
-    alert(`Success! Stored stock (${request.unitsRequired} units of ${request.bloodGroup}) has been pledged. The hospital care desk can now see your depot offer and dispatch a courier.`);
+    try {
+      await createBloodOffer(reqId, { inventoryId: matchingStock._id, units: Number(request.unitsRequired), dispatchContact: user.phone || '' });
+      if (typeof setRequests === 'function') setRequests(prev => prev.map(r => (r._id === reqId || r.id === reqId) ? { ...r, bloodBankOffered: true, bloodBankName: matchingStock.bloodBankId?.name || 'Central Blood Depot' } : r));
+      alert(`Stock reserved and offer sent: ${request.unitsRequired} unit(s) of ${request.bloodGroup}.`);
+    } catch (error) { alert(error.message || 'Unable to reserve stock.'); }
   };
 
   return (
